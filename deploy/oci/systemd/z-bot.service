@@ -1,0 +1,33 @@
+[Unit]
+Description=Z-Bot Discord bot
+After=network-online.target z-bot-lavalink.service
+Wants=network-online.target z-bot-lavalink.service
+
+[Service]
+Type=simple
+User=zbot
+Group=zbot
+# private/ and res/ are resolved from here
+WorkingDirectory=/opt/z-bot
+ExecStartPre=/bin/bash /opt/z-bot/deploy/oci/wait-for-port.sh 127.0.0.1 8080 90
+# Real environment variables take precedence over .env, so a development .env cannot disable the tasks
+Environment=NODE_ENV=production DEV_MODE=false
+ExecStart=/usr/bin/node --env-file=private/.env ./built/app.js
+# The bot reports here that it is logged in, see wait_until_ready in deploy.sh
+RuntimeDirectory=z-bot
+TimeoutStopSec=20
+TimeoutStartSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

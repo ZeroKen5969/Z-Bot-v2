@@ -1,0 +1,99 @@
+name: Check and deploy
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    concurrency:
+      group: deploy-oci
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OCI_USER: ${{ secrets.OCI_USER || 'root' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+
+      - name: Configure SSH
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          OCI_SSH_PORT: ${{ secrets.OCI_SSH_PORT }}
+          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${OCI_HOST:?secret OCI_HOST is not set}"
+          : "${OCI_SSH_KEY:?secret OCI_SSH_KEY is not set}"
+          port="${OCI_SSH_PORT:-22}"
+
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/oci_key
+          chmod 600 ~/.ssh/oci_key
+
+          if [ -n "${OCI_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -T 15 -p "$port" "$OCI_HOST" > ~/.ssh/known_hosts
+          fi
+          [ -s ~/.ssh/known_hosts ] || { echo "could not get host key for $OCI_HOST" >&2; exit 1; }
+
+          cat > ~/.ssh/config <<EOF
+          Host oci
+            HostName ${OCI_HOST}
+            User ${OCI_USER}
+            Port ${port}
+            IdentityFile ~/.ssh/oci_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          EOF
+
+      - name: Upload
+        run: |
+          if [ "$OCI_USER" = root ]; then sudo=""; else sudo="sudo -n"; fi
+          ssh oci "$sudo mkdir -p /opt/z-bot/incoming"
+          rsync -az --delete --no-owner --no-group --info=stats1 --rsync-path="$sudo rsync" \
+            built package.json package-lock.json config lavalink res deploy \
+            oci:/opt/z-bot/incoming/
+
+      - name: Deploy
+        run: |
+          if [ "$OCI_USER" = root ]; then sudo=""; else sudo="sudo -n"; fi
+          ssh oci "$sudo bash /opt/z-bot/incoming/deploy/oci/deploy.sh code"

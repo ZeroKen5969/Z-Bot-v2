@@ -1,0 +1,21 @@
+{
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["es2023", "es2024.string"],
+        "types": ["node"],
+        "module": "commonjs",
+        "moduleResolution": "node10",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+
+        "strict": true,
+        "noUnusedLocals": true,
+        "noImplicitReturns": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+
+        "noEmit": true
+    },
+    "include": ["src", "test"]
+}

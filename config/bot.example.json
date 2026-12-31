@@ -1,0 +1,99 @@
+{
+    "owners": ["100000000000000001"],
+    "guilds": {
+        "allowed": ["100000000000000011", "100000000000000012"],
+        "slash": ["100000000000000011"],
+        "musicOnly": ["100000000000000012"]
+    },
+    "presence": "Hello!",
+    "ai": {
+        "model": "gemini-2.5-flash",
+        "persona": [
+            "你是 Discord 伺服器裡的聊天機器人, 個性友善, 回覆都使用繁體中文.",
+            "",
+            "收到的訊息格式如下, ZXTFrom 為發送者, 只根據 ZXTMessage 之後的內容回覆, 不需特別提及發送者:",
+            "ZXTFrom: 發送者",
+            "ZXTMessage: 訊息內容"
+        ],
+        "directMessageUsers": ["100000000000000001"]
+    },
+    "notifications": {
+        "weekReward": [
+            {
+                "guild": "100000000000000011",
+                "channel": "100000000000000021"
+            }
+        ],
+        "steamFreeGame": [
+            {
+                "guild": "100000000000000011",
+                "channel": "100000000000000022"
+            }
+        ]
+    },
+    "ranks": [
+        {
+            "name": "青銅",
+            "score": 0,
+            "role": "100000000000000031"
+        },
+        {
+            "name": "白銀",
+            "score": 50,
+            "role": "100000000000000032"
+        },
+        {
+            "name": "黃金",
+            "score": 190,
+            "role": "100000000000000033"
+        },
+        {
+            "name": "鑽石",
+            "score": 400,
+            "role": "100000000000000034"
+        },
+        {
+            "name": "傳奇",
+            "score": 700,
+            "role": "100000000000000035"
+        }
+    ],
+    "nonMemberRole": "100000000000000040",
+    "toggles": [
+        {
+            "name": "打招呼",
+            "channel": "100000000000000023",
+            "message": "100000000000000051"
+        }
+    ],
+    "autoReply": {
+        "mentions": [],
+        "deletions": {
+            "100000000000000002": [
+                "為什麼要刪除我的訊息!"
+            ]
+        },
+        "keywords": [
+            {
+                "keywords": [
+                    "早安",
+                    "午安"
+                ],
+                "match": "includes",
+                "ignoreCase": true,
+                "toggle": "打招呼",
+                "reply": "你好!",
+                "order": 1
+            }
+        ]
+    },
+    "contentFilter": {
+        "channels": ["100000000000000024"],
+        "hosts": [
+            "blocked.example"
+        ],
+        "customReplies": {}
+    },
+    "guessGameChannels": ["100000000000000025"],
+    "keepAliveUrls": []
+}

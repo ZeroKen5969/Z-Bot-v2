@@ -1,0 +1,42 @@
+{
+    "name": "z-bot",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Discord bot: music, ranking and server utilities",
+    "license": "MIT",
+    "main": "./built/app.js",
+    "scripts": {
+        "clean": "node -e \"fs.rmSync('built',{recursive:true,force:true})\"",
+        "build": "npm run clean && tsc -p tsconfig.build.json",
+        "start": "node --env-file=private/.env --env-file-if-exists=.env.local ./built/app.js",
+        "dev": "tsx --env-file=private/.env --env-file-if-exists=.env.local ./src/app.ts",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "test": "node --import tsx --import ./test/setup.ts --test \"test/**/*.test.ts\"",
+        "check": "npm run typecheck && npm run lint && npm test",
+        "lavalink": "node --env-file=private/.env --env-file-if-exists=.env.local lavalink/start.mjs"
+    },
+    "engines": {
+        "node": ">=22.13"
+    },
+    "dependencies": {
+        "@google/genai": "^3.12.0",
+        "canvas-constructor": "^7.0.2",
+        "discord.js": "^14.29.0",
+        "kazagumo": "^3.4.3",
+        "moment-timezone": "^0.6.6",
+        "mongodb": "^7.10.1",
+        "shoukaku": "^4.3.0",
+        "skia-canvas": "^4.0.2",
+        "zod": "^4.0.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.0",
+        "@types/node": "^22.0.0",
+        "eslint": "^10.17.0",
+        "tsx": "^4.23.18",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.79.0"
+    }
+}

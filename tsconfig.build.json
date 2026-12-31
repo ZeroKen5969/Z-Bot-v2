@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "built",
+        "noEmit": false,
+        "noEmitOnError": true,
+        "removeComments": true
+    },
+    "include": ["src"]
+}

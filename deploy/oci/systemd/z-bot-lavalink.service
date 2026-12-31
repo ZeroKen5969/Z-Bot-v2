@@ -1,0 +1,31 @@
+[Unit]
+Description=Z-Bot Lavalink server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zbot
+Group=zbot
+# Lavalink reads ./application.yml and ./plugins from its working directory
+WorkingDirectory=/opt/z-bot/lavalink
+Environment=JAVA_OPTS=-Xmx512m
+# Only the values Lavalink needs, extracted from .env by deploy.sh
+EnvironmentFile=/opt/z-bot/lavalink.env
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/z-bot/lavalink/Lavalink.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/opt/z-bot/lavalink/plugins
+
+[Install]
+WantedBy=multi-user.target
